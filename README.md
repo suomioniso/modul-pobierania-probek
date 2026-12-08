@@ -14,8 +14,7 @@ do magazynu rewolwerowego z pięcioma kubeczkami. Sterowanie odbywa się z bezpr
 | --- | --- |
 | `firmware/magazyn_robot_v4_2/` | program sterownika na robocie (ESP32): magazyn, oś Z, silnik świdra, automatyczny cykl poboru |
 | `firmware/magazyn_pilot_v4/` | program pilota (ESP32 + wyświetlacz LCD 128×64 ST7920 i enkoder z Endera 3 Pro) |
-| `elektronika/kicad/` | projekt KiCad – schemat hierarchiczny: robot (napęd magazynu, napęd osi Z, silnik świdra) i pilot |
-| `elektronika/schematy.pdf` | wszystkie arkusze schematu w PDF |
+| `elektronika/schematy.pdf` | schemat elektryczny (KiCad) – wszystkie arkusze: robot (napęd magazynu, napęd osi Z, silnik świdra) i pilot |
 | `druk3d/magazyn/` | części drukowane magazynu rewolwerowego (segmenty, łączniki, kubeczek z lejkiem, zębnik z24 m1,5, osłona silnika) |
 | `druk3d/os_z/` | części drukowane osi Z i głowicy (stojak silnika, wspornik nakrętki, obudowa krańcówek, blok mocowania silnika Chihai, adapter D8 → hex 1/4") |
 | `druk3d/pilot/` | obudowa pilota |
