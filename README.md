@@ -1,7 +1,7 @@
 # Moduł pobierania próbek podłoża dla platformy mobilnej
 
 Materiały do pracy dyplomowej inżynierskiej **„Platforma mobilna z adaptacyjnym modułem pobierania próbek podłoża”**
-(Iwo Tychanowicz, Mechatronika, Wydział Mechaniczny, Politechnika Wrocławska, 2026).
+
 
 Moduł montowany na platformie mobilnej pobiera próbki gleby świdrem spiralnym (głębokość ok. 100 mm) i odkłada je
 do magazynu rewolwerowego z pięcioma kubeczkami. Sterowanie odbywa się z bezprzewodowego pilota (dwa ESP32, ESP-NOW).
