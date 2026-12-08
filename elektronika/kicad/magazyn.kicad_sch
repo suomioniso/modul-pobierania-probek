@@ -1,0 +1,145 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "ca502db0-3c45-44fc-8c2e-c966ed59be39")
+	(paper "A4")
+	(title_block
+		(title "Moduł pobierania próbek - sterowanie magazynem")
+		(company "Politechnika Wrocławska")
+		(comment 1 "Iwo Tychanowicz")
+	)
+	(lib_symbols)
+	(text "<-- ESP-NOW (2,4 GHz) -->\nkomendy: następny / bazuj / idź do\nstatus: pozycja, stan"
+		(exclude_from_sim no)
+		(at 152.4 92.71 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+		)
+		(uuid "8523565c-0804-44e2-b10f-6dd3c1b2201d")
+	)
+	(text "Robot: ESP32 + A4988 + NEMA17 + mikrostyk, zasilanie 12 V\nPilot: ESP32 + wyświetlacz Ender 3 Pro (LCD12864 z enkoderem)\nBrak połączeń przewodowych między blokami - komunikacja bezprzewodowa.\n\n"
+		(exclude_from_sim no)
+		(at 50.8 142.24 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left bottom)
+		)
+		(uuid "9d5c0773-697d-40c6-9c5b-53cb1a0885d7")
+	)
+	(text "MODUŁ POBIERANIA PRÓBEK - STEROWANIE MAGAZYNEM"
+		(exclude_from_sim no)
+		(at 50.8 38.1 0)
+		(effects
+			(font
+				(size 3.5 3.5)
+				(thickness 0.7)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "f01b899f-7012-4f83-845f-320f2883e6dc")
+	)
+	(sheet
+		(at 177.8 63.5)
+		(size 76.2 50.8)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 141 255 0 1)
+		)
+		(uuid "3064a8a2-9fcd-4a9b-b96b-798ff8023af5")
+		(property "Sheetname" "Pilot"
+			(at 177.8 62.7884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pilot.kicad_sch"
+			(at 177.8 114.8846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "magazyn"
+				(path "/ca502db0-3c45-44fc-8c2e-c966ed59be39"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 50.8 63.5)
+		(size 76.2 50.8)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 10 17 1)
+		)
+		(uuid "9c04c9ed-fdf2-4898-abc9-44fc89f1ee6c")
+		(property "Sheetname" "Robot - magazyn próbek"
+			(at 50.8 62.7884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "robot.kicad_sch"
+			(at 50.8 114.8846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "magazyn"
+				(path "/ca502db0-3c45-44fc-8c2e-c966ed59be39"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
