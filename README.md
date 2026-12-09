@@ -23,14 +23,14 @@ do magazynu rewolwerowego z pięcioma kubeczkami. Sterowanie odbywa się z bezpr
 
 - Środowisko: Arduino IDE 2, płytka **ESP32 Dev Module** (rdzeń Arduino-ESP32 2.x lub 3.x).
 - Biblioteki: [AccelStepper](https://www.airspayce.com/mikem/arduino/AccelStepper/) (sterownik), [U8g2](https://github.com/olikraus/u8g2) (pilot);
-  ESP-NOW, WiFi i Preferences są częścią rdzenia ESP32.
+  ESP-NOW i WiFi są częścią rdzenia ESP32.
 - Przypisanie wyprowadzeń i parametry (prędkości, głębokość poboru, zrzut urobku) są opisane w nagłówku i stałych na początku każdego programu.
 
 ### Pierwsze uruchomienie sterownika
 
-1. Wgraj `magazyn_robot_v4_2.ino`, otwórz monitor portu szeregowego (115 200 bit/s).
-2. `h` – bazowanie: najpierw oś Z do górnej krańcówki, potem magazyn do mikrostyku.
-3. `d` / `D` – zjedź głowicą, aż ostrze świdra dotknie gruntu, potem `g` – zapis poziomu gruntu w pamięci flash.
+1. Zmierz, ile milimetrów pod górną krańcówką ostrze świdra dotyka gruntu, i wpisz tę wartość jako `Z_GRUNT` w programie.
+2. Wgraj `magazyn_robot_v4_2.ino`, otwórz monitor portu szeregowego (115 200 bit/s).
+3. `h` – bazowanie: najpierw oś Z do górnej krańcówki, potem magazyn do mikrostyku.
 4. `c` albo „Pobierz próbkę” na pilocie – automatyczny cykl poboru.
 
 Pozostałe polecenia serwisowe (`n`, `k`, `u`/`d`, `w`, `Z`, `r`, `p`, `s` …) są wymienione w nagłówku programu.

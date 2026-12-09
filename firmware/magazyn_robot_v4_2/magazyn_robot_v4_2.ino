@@ -3,10 +3,9 @@
  * ---------------------------------------------------------------
  * Wersja 4.2 (poprawka 12.2026): pomiar prądu świdra wyłączony (POMIAR_PRADU = false) – w prototypie wyjścia
  *   R_IS/L_IS mostka BTS7960 nie są podłączone; funkcja zostaje do późniejszego użycia.
- * Wersja 4.2: kalibracja poziomu gruntu (półka modułu ok. 110 mm nad podłożem, bez przedłużki świdra).
- *   Wysokość gruntu nie jest już stałą w programie: ustawia się ją poleceniem 'g'
- *   (głowicę zjeżdża się ręcznie, aż ostrze dotknie ziemi) i zapisuje w pamięci flash ESP32.
- *   Po zmianie podłoża lub wysokości platformy wystarczy powtórzyć kalibrację – bez wgrywania programu.
+ * Wersja 4.2: półka modułu ok. 110 mm nad podłożem, bez przedłużki świdra. Poziom gruntu jest stałą
+ *   Z_GRUNT (odległość ostrza od gruntu w mm, liczona od górnej krańcówki) – po zmianie wysokości
+ *   montażu zmierzyć i wpisać nową wartość.
  * Wersja 4.1: silnik świdra = motoreduktor Chihai 24 V, 23 obr/min, i = 515 (moment znam. 4,9 Nm,
  *   dopuszczalny przekładni 5,9 Nm) + pomiar prądu BTS7960 chroniący przekładnię.
  * Wersja 4: do magazynu rewolwerowego (v3) dodano oś Z (NEMA17 + śruba Tr8x2),
@@ -64,21 +63,15 @@
  *   Z – test zrzutu impulsowego (ZRZUT_IMPULSY impulsów)
  *   r – licznik kubków od nowa (po opróżnieniu magazynu)   i – prąd świdra (gdy POMIAR_PRADU)
  *   .  :  – dosuwanie magazynu o 20 / 200 mikrokroków (kalibracja HOME_OFFSET)
- *   g – zapisz obecne z jako poziom gruntu (ostrze dotyka ziemi)
- *   G – przywróć domyślny poziom gruntu   p – parametry cyklu
+ *   p – parametry cyklu
  *
- * KALIBRACJA GRUNTU (po zmianie podłoża lub wysokości platformy)
- *   1. h – bazowanie (puste pole magazynu pod świdrem).
- *   2. d / D – zjeżdżaj głowicą, aż ostrze świdra dotknie powierzchni ziemi.
- *   3. g – zapis. Program sprawdza, czy grunt + głębokość poboru mieszczą się w skoku osi Z.
- *   Zasięg: grunt może być najwyżej ok. Z_SKOK_MM - Z_GLEBOKOSC pod górną krańcówką;
+ * Zasięg: grunt może być najwyżej ok. Z_SKOK_MM - Z_GLEBOKOSC pod górną krańcówką;
  *   przy dalszym gruncie potrzebna przedłużka świdra i większy skok osi Z.
  */
 
 #include <WiFi.h>
 #include <esp_now.h>
 #include <AccelStepper.h>
-#include <Preferences.h>
 
 // ======================= PINY =======================
 const int PIN_STEP  = 26;     // magazyn
@@ -124,12 +117,10 @@ const float Z_SKOK_MM   = 300.0;    // użyteczny skok (z modelu CAD) – sprawd
 const float Z_BEZP      = 2.0;      // pozycja bezpieczna: świder nad kubeczkami, magazyn może się obracać
 const float Z_ZRZUT     = 5.0;      // pozycja zrzutu urobku do kubeczka
 const float Z_GLEBOKOSC = 100.0;    // głębokość poboru
-const float Z_GRUNT_DOMYSLNY = 150.0;  // używany tylko do pierwszej kalibracji poleceniem 'g'
-const float Z_GRUNT_MIN = Z_ZRZUT + 20.0;   // grunt musi być wyraźnie poniżej magazynu
+const float Z_GRUNT     = 190.0;    // z, przy którym ostrze dotyka gruntu (zmierzyć na platformie)
 const float Z_PODEJSCIE = 5.0;      // mm nad gruntem kończy się szybki zjazd (tolerancja nierówności ziemi)
-float zGrunt = Z_GRUNT_DOMYSLNY;    // z, przy którym ostrze dotyka gruntu – z pamięci flash
-bool  zGruntSkalibrowany = false;   // cykl startuje dopiero po kalibracji 'g'
-Preferences pamiec;
+const float zGrunt      = Z_GRUNT;
+static_assert(Z_GRUNT + Z_GLEBOKOSC <= Z_SKOK_MM - 1.0, "Z_GRUNT + Z_GLEBOKOSC przekracza skok osi Z");
 
 const float VZ_SZYBKO = 5.0;        // mm/s – przejazdy w powietrzu
 const float VZ_POSUW  = 0.6;        // mm/s – posuw przy wierceniu: ok. 2 mm/obr przy 18 obr/min (posuw mm/obr = VZ_POSUW*60/obroty)
@@ -516,8 +507,6 @@ bool rozpocznijCykl() {
     Serial.println("Cykl: najpierw zbazuj (h)"); return false;
   }
   if (nastepnyKubek > SEKTORY - 1) { Serial.println("Cykl: magazyn pelny – oproznij i wyslij r"); return false; }
-  if (!zGruntSkalibrowany) { Serial.println("Cykl: najpierw kalibracja gruntu (d/D do ziemi, potem g)"); return false; }
-  if (zGrunt + Z_GLEBOKOSC > Z_SKOK_MM - 1.0) { Serial.println("Cykl: za maly skok osi Z"); return false; }
   Serial.printf("Cykl poboru – probka do kubeczka %d\n", nastepnyKubek);
   przejdz(CK_Z_GORA);
   zJedz(Z_BEZP, VZ_SZYBKO);
@@ -639,11 +628,7 @@ void setup() {
   analogSetPinAttenuation(PIN_L_IS, ADC_11db);
   swiderStopNatychmiast();
 
-  pamiec.begin("modul", false);                       // NVS: poziom gruntu przetrwa wyłączenie zasilania
-  zGrunt = pamiec.getFloat("zGrunt", Z_GRUNT_DOMYSLNY);
-  zGruntSkalibrowany = pamiec.getBool("zGruntOK", false);
-  Serial.printf("Poziom gruntu: z = %.1f mm (%s)\n", zGrunt,
-                zGruntSkalibrowany ? "z kalibracji" : "NIESKALIBROWANY – wykonaj kalibracje 'g'");
+  Serial.printf("Poziom gruntu: z = %.1f mm (stala Z_GRUNT)\n", zGrunt);
 
   silnik.setEnablePin(PIN_EN);
   silnik.setPinsInverted(ODWROC_KIERUNEK, false, true);
@@ -675,22 +660,6 @@ void zReczny(float dmm) {
   zJedz(zPozycja() + dmm, VZ_SZYBKO);
 }
 
-void zapiszGrunt() {                  // polecenie 'g'
-  if (!zBazowana || !zStoi() || krok != CK_BRAK) { Serial.println("Grunt: najpierw bazowanie, glowica musi stac"); return; }
-  float z = zPozycja();
-  if (z < Z_GRUNT_MIN) { Serial.printf("Grunt: z = %.1f mm to jeszcze nad magazynem – zjedz nizej (d/D)\n", z); return; }
-  if (z + Z_GLEBOKOSC > Z_SKOK_MM - 1.0) {
-    Serial.printf("Grunt: z = %.1f mm + glebokosc %.0f mm przekracza skok %.0f mm – brakuje %.0f mm zasiegu (obniz modul lub dodaj przedluzke)\n",
-                  z, Z_GLEBOKOSC, Z_SKOK_MM, z + Z_GLEBOKOSC - (Z_SKOK_MM - 1.0));
-    return;
-  }
-  zGrunt = z;
-  zGruntSkalibrowany = true;
-  pamiec.putFloat("zGrunt", zGrunt);
-  pamiec.putBool("zGruntOK", true);
-  Serial.printf("Zapisano poziom gruntu: z = %.1f mm (dno otworu z = %.1f mm)\n", zGrunt, zGrunt + Z_GLEBOKOSC);
-}
-
 void pokazParametry() {               // polecenie 'p'
   float zjazd   = zGrunt - Z_PODEJSCIE - Z_BEZP;           // szybko w dół
   float wyjazd  = zGrunt + Z_GLEBOKOSC - Z_BEZP;           // szybko w górę z dna otworu
@@ -698,8 +667,7 @@ void pokazParametry() {               // polecenie 'p'
   float czas = (zjazd + wyjazd + (Z_ZRZUT - Z_BEZP)) / VZ_SZYBKO + (Z_ZRZUT - Z_BEZP) / VZ_ZRZUT
                + (Z_PODEJSCIE + Z_GLEBOKOSC) / VZ_POSUW
                + (T_ROZPED + T_DNO) / 1000.0f + tZrzutu;
-  Serial.printf("Grunt z = %.1f mm (%s), glebokosc %.0f mm, skok %.0f mm\n", zGrunt,
-                zGruntSkalibrowany ? "skalibrowany" : "NIESKALIBROWANY", Z_GLEBOKOSC, Z_SKOK_MM);
+  Serial.printf("Grunt z = %.1f mm, glebokosc %.0f mm, skok %.0f mm\n", zGrunt, Z_GLEBOKOSC, Z_SKOK_MM);
   Serial.printf("Posuw %.2f mm/s, przejazdy %.1f mm/s, I_MAX %.1f A, kubeczek nr %d\n",
                 VZ_POSUW, VZ_SZYBKO, I_MAX, nastepnyKubek);
   Serial.printf("Szacowany czas cyklu bez obrotow magazynu: ok. %.0f s\n", czas);
@@ -729,12 +697,6 @@ void obsluzSerial() {
       else Serial.println("Pomiar pradu wylaczony (POMIAR_PRADU = false)");
       break;
     case 'r': nastepnyKubek = 1; Serial.println("Licznik kubeczkow wyzerowany"); wyslijStatus(); break;
-    case 'g': zapiszGrunt(); break;
-    case 'G':
-      zGrunt = Z_GRUNT_DOMYSLNY; zGruntSkalibrowany = false;
-      pamiec.putFloat("zGrunt", zGrunt); pamiec.putBool("zGruntOK", false);
-      Serial.println("Poziom gruntu skasowany – przed cyklem wykonaj kalibracje 'g'");
-      break;
     case 'p': pokazParametry(); break;
     case '.': case ':':
       if (magStoi() && krok == CK_BRAK && zBezpieczna()) {
