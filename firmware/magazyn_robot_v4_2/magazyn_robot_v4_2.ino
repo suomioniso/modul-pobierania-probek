@@ -113,11 +113,11 @@ const float V_JOG = 300;
 const float Z_KROKI_NA_MM = 200.0 * 16.0 / 2.0;   // Tr8x2, 1/16 -> 1600 mikrokroków/mm
 const bool  ODWROC_Z      = false;  // zmień, jeśli przy "d" głowica jedzie w górę
 
-const float Z_SKOK_MM   = 300.0;    // użyteczny skok (z modelu CAD) – sprawdzić na prototypie
+constexpr float Z_SKOK_MM   = 300.0;    // użyteczny skok (z modelu CAD) – sprawdzić na prototypie
 const float Z_BEZP      = 2.0;      // pozycja bezpieczna: świder nad kubeczkami, magazyn może się obracać
 const float Z_ZRZUT     = 5.0;      // pozycja zrzutu urobku do kubeczka
-const float Z_GLEBOKOSC = 100.0;    // głębokość poboru
-const float Z_GRUNT     = 190.0;    // z, przy którym ostrze dotyka gruntu (zmierzyć na platformie)
+constexpr float Z_GLEBOKOSC = 100.0;    // głębokość poboru
+constexpr float Z_GRUNT     = 190.0;    // z, przy którym ostrze dotyka gruntu (zmierzyć na platformie)
 const float Z_PODEJSCIE = 5.0;      // mm nad gruntem kończy się szybki zjazd (tolerancja nierówności ziemi)
 const float zGrunt      = Z_GRUNT;
 static_assert(Z_GRUNT + Z_GLEBOKOSC <= Z_SKOK_MM - 1.0, "Z_GRUNT + Z_GLEBOKOSC przekracza skok osi Z");
