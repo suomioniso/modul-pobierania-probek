@@ -1,6 +1,8 @@
 /*
  * MAGAZYN PRÓBEK + OŚ Z + ŚWIDER – ESP32 na robocie (odbiornik)
  * ---------------------------------------------------------------
+ * 10.12.2026: sterowanie BTS7960 przeniesione na lewą listwę ESP32 (GPIO14/33/13, obok GPIO34/35 od IS);
+ *   krańcówki magazynu i dolna osi Z przeniesione na prawą listwę (GPIO16/17).
  * Wersja 4.2 (poprawka 12.2026): pomiar prądu świdra wyłączony (POMIAR_PRADU = false) – w prototypie wyjścia
  *   R_IS/L_IS mostka BTS7960 nie są podłączone; funkcja zostaje do późniejszego użycia.
  * Wersja 4.2: półka modułu ok. 110 mm nad podłożem, bez przedłużki świdra. Poziom gruntu jest stałą
@@ -33,15 +35,17 @@
  *        RESET <-> SLEEP zmostkowane. Prąd ustaw potencjometrem (Vref) pod silnik.
  *
  *   Krańcówki (jeden styk -> GND, drugi -> pin, wewnętrzny pull-up) – piny jak na schemacie KiCad:
- *     magazyn  -- GPIO33   styk NC (MAG_KRANC_NC = true)
+ *     magazyn  -- GPIO16   styk NC (MAG_KRANC_NC = true)
  *     Z górna  -- GPIO32   styk NC (Z_KRANC_NC = true), bazowanie osi Z
- *     Z dolna  -- GPIO13   styk NC, krańcówka bezpieczeństwa
+ *     Z dolna  -- GPIO17   styk NC, krańcówka bezpieczeństwa
  *   Przy NC zerwany przewód wygląda jak wciśnięta krańcówka, więc ruch się zatrzyma.
  *
  *   BTS7960 (silnik świdra)
- *     RPWM -- GPIO16 (obroty do przodu = wiercenie)
- *     LPWM -- GPIO17 (obroty wstecz = zrzut)
- *     R_EN i L_EN razem -- GPIO22
+ *     RPWM -- GPIO14 (obroty do przodu = wiercenie)
+ *     LPWM -- GPIO33 (obroty wstecz = zrzut)
+ *     R_EN i L_EN razem -- GPIO13, + rezystor 10 kΩ z GPIO13 do GND (mostek wyłączony przy starcie,
+ *       GPIO14 przez chwilę daje przebieg PWM podczas uruchamiania ESP32)
+ *     Wszystkie sygnały mostka i GPIO34/35 (IS) są na tej samej, lewej listwie płytki ESP32 DevKit.
  *     VCC -- 3V3 ESP32, GND -- GND, B+ -- 24 V przez bezpiecznik F1, B- -- GND, M+/M- -- silnik
  *     R_IS, L_IS -- w prototypie niepodłączone (POMIAR_PRADU = false).
  *     Do późniejszego użycia: R_IS -- 10 kΩ -- GPIO34, L_IS -- 10 kΩ -- GPIO35 (po 100 nF do GND).
@@ -77,17 +81,17 @@
 const int PIN_STEP  = 26;     // magazyn
 const int PIN_DIR   = 27;
 const int PIN_EN    = 25;
-const int PIN_KRANC = 33;
+const int PIN_KRANC = 16;
 
 const int PIN_Z_STEP = 18;    // oś Z
 const int PIN_Z_DIR  = 19;
 const int PIN_Z_EN   = 21;
 const int PIN_Z_GORA = 32;
-const int PIN_Z_DOL  = 13;
+const int PIN_Z_DOL  = 17;
 
-const int PIN_RPWM   = 16;    // BTS7960
-const int PIN_LPWM   = 17;
-const int PIN_BTS_EN = 22;
+const int PIN_RPWM   = 14;    // BTS7960
+const int PIN_LPWM   = 33;
+const int PIN_BTS_EN = 13;
 const int PIN_R_IS   = 34;    // prąd BTS7960, półmostek R (wiercenie)
 const int PIN_L_IS   = 35;    // prąd BTS7960, półmostek L (zrzut)
 
