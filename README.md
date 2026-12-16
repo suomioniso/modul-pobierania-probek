@@ -6,7 +6,7 @@ Materiały do pracy dyplomowej inżynierskiej **„Platforma mobilna z adaptacyj
 Moduł montowany na platformie mobilnej pobiera próbki gleby świdrem spiralnym (głębokość ok. 100 mm) i odkłada je
 do magazynu rewolwerowego z pięcioma kubeczkami. Sterowanie odbywa się z bezprzewodowego pilota (dwa ESP32, komunikacja po ESP-NOW).
 
-![Schemat blokowy układu sterowania](elektronika/schemat_blokowy.png)
+
 
 ## Zawartość
 
