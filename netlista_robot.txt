@@ -1,0 +1,61 @@
+NETLISTA – STEROWNIK NA ROBOCIE (magazyn_robot_v4_2.ino, wersja z 10.12.2026)
+Płytka: ESP32 DevKit 30-pin (ESP-WROOM-32, CP2102)
+
+ELEMENTY
+  U1   ESP32 DevKit 30-pin
+  U2   A4988 – napęd magazynu          M1  NEMA17 – magazyn (przekładnia 72/24)
+  U3   A4988 – napęd osi Z             M2  NEMA17 – oś Z (śruba Tr8x2)
+  U4   moduł BTS7960 (IBT-2)           M3  motoreduktor 24 V, i = 515 – świder
+  SW1  krańcówka magazynu (NC)         C1  100 µF / 35 V przy U2 (VMOT–GND)
+  SW2  krańcówka górna osi Z (NC)      C2  100 µF / 35 V przy U3 (VMOT–GND)
+  SW3  krańcówka dolna osi Z (NC)      R1  10 kΩ – ściąga EN mostka do GND
+  PS1  przetwornica 24 V -> 5 V        F1  bezpiecznik zwłoczny ok. 5 A
+  BAT  akumulator 24 V
+
+SIECI ZASILANIA
+  +24V      BAT+, F1.1, PS1.IN+, U2.VMOT, U3.VMOT, C1+, C2+
+  +24V_F    F1.2, U4.B+
+  +5V       PS1.OUT+, U1.VIN
+  +3V3      U1.3V3, U2.VDD, U3.VDD, U2.MS1, U2.MS2, U2.MS3, U3.MS1, U3.MS2, U3.MS3, U4.VCC
+  GND       BAT-, PS1.IN-, PS1.OUT-, U1.GND, U2.GND (oba), U3.GND (oba), U4.GND, U4.B-, C1-, C2-,
+            R1.2, SW1.COM, SW2.COM, SW3.COM
+
+SIECI SYGNAŁOWE – LEWA LISTWA ESP32
+  BTS_RPWM  U1.GPIO14 – U4.RPWM          (wiercenie, obroty do przodu)
+  BTS_LPWM  U1.GPIO33 – U4.LPWM          (zrzut, obroty wstecz)
+  BTS_EN    U1.GPIO13 – U4.R_EN – U4.L_EN – R1.1
+  BTS_R_IS  U1.GPIO34 – (niepodłączone; na przyszłość: 10 kΩ szeregowo + 100 nF do GND – U4.R_IS)
+  BTS_L_IS  U1.GPIO35 – (niepodłączone; na przyszłość: 10 kΩ szeregowo + 100 nF do GND – U4.L_IS)
+  KR_Z_GORA U1.GPIO32 – SW2.NC
+  MAG_EN    U1.GPIO25 – U2.EN
+  MAG_STEP  U1.GPIO26 – U2.STEP
+  MAG_DIR   U1.GPIO27 – U2.DIR
+
+SIECI SYGNAŁOWE – PRAWA LISTWA ESP32
+  KR_MAG    U1.GPIO16 – SW1.NC
+  KR_Z_DOL  U1.GPIO17 – SW3.NC
+  Z_STEP    U1.GPIO18 – U3.STEP
+  Z_DIR     U1.GPIO19 – U3.DIR
+  Z_EN      U1.GPIO21 – U3.EN
+
+SIECI LOKALNE STEROWNIKÓW
+  U2_RST    U2.RESET – U2.SLEEP
+  U3_RST    U3.RESET – U3.SLEEP
+
+SIECI SILNIKÓW
+  M1_A  U2.1A – M1 cewka A (+)     M1_A_  U2.1B – M1 cewka A (-)
+  M1_B  U2.2A – M1 cewka B (+)     M1_B_  U2.2B – M1 cewka B (-)
+  M2_A  U3.1A – M2 cewka A (+)     M2_A_  U3.1B – M2 cewka A (-)
+  M2_B  U3.2A – M2 cewka B (+)     M2_B_  U3.2B – M2 cewka B (-)
+  M3_P  U4.M+ – M3 (+)
+  M3_N  U4.M- – M3 (-)
+
+WOLNE WYPROWADZENIA
+  GPIO4, GPIO22, GPIO23 (bez ograniczeń); GPIO36, GPIO39 (tylko wejścia);
+  GPIO2, GPIO5, GPIO12, GPIO15 – strapping, nie używać do sterowania.
+
+UWAGI
+  - Wejścia krańcówek z wewnętrznym pull-up (INPUT_PULLUP), styk NC do GND.
+  - Silnik świdra kręci się w złą stronę przy wierceniu -> zamienić M+ i M- (kodu nie zmieniać).
+  - Cewki NEMA17 odszukać miernikiem (para przewodów z małą rezystancją to jedna cewka).
+  - Silnik kroczący kręci się w złą stronę -> zamienić przewody JEDNEJ cewki albo ODWROC_Z / kierunek w kodzie.
